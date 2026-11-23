@@ -22,6 +22,9 @@ CDAccess *CDAccess_CCD_New  (const char *path, bool image_memcache);
 #ifdef HAVE_CHD
 CDAccess *CDAccess_CHD_New  (const char *path, bool image_memcache);
 #endif
+#ifdef HAVE_ORE
+#include "CDAccess_ORE.h"
+#endif
 
 static int has_ext(const char *path, const char *ext3)
 {
@@ -38,6 +41,10 @@ CDAccess *CDAccess_Open(const char *path, bool image_memcache)
 #ifdef HAVE_CHD
    if (has_ext(path, "chd"))
       return CDAccess_CHD_New(path, image_memcache);
+#endif
+#ifdef HAVE_ORE
+   if (has_ext(path, "ore"))
+      return CDAccess_ORE_New(path, image_memcache);
 #endif
    return CDAccess_Image_New(path, image_memcache);
 }

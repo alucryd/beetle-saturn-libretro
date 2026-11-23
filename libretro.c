@@ -57,7 +57,11 @@
 #define MEDNAFEN_CORE_NAME                   "Beetle Saturn"
 #define MEDNAFEN_CORE_VERSION                "v1.32.1"
 #define MEDNAFEN_CORE_VERSION_NUMERIC        0x00103201
+#ifdef HAVE_ORE
+#define MEDNAFEN_CORE_EXTENSIONS             "cue|ccd|chd|toc|m3u|zip|ore"
+#else
 #define MEDNAFEN_CORE_EXTENSIONS             "cue|ccd|chd|toc|m3u|zip"
+#endif
 /* MAX_W / MAX_H are the framebuffer ceiling reported to the
  * frontend at retro_get_system_av_info / SET_GEOMETRY time.
  * The matching BASE_W / BASE_H / ASPECT_RATIO constants that
@@ -1085,6 +1089,9 @@ static bool MDFNI_LoadGame(const char *name)
           (!strcasecmp( ext, "chd" )) ||
           (!strcasecmp( ext, "cue" )) ||
           (!strcasecmp( ext, "toc" )) ||
+#ifdef HAVE_ORE
+          (!strcasecmp( ext, "ore" )) ||
+#endif
           (!strcasecmp( ext, "m3u" )) )
       {
          uint8_t fd_id[16];
