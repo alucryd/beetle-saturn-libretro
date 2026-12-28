@@ -34,9 +34,14 @@ endif
 
 # ORE images, oxyromon's disc format, are read through libsmelt, a Rust
 # static library: HAVE_ORE=1 SMELT_DIR=<oxyromon>/crates/smelt-rs, built
-# there first with `cargo build --release`.
+# there first with `cargo build --release`, for Windows with
+# `--target x86_64-pc-windows-gnu` added.
 ifeq ($(HAVE_ORE), 1)
+ifeq ($(platform), win)
+   SMELT_LIB ?= $(SMELT_DIR)/target/x86_64-pc-windows-gnu/release/libsmelt.a
+else
    SMELT_LIB ?= $(SMELT_DIR)/target/release/libsmelt.a
+endif
    FLAGS += -DHAVE_ORE -I$(SMELT_DIR)/include
 endif
 
@@ -137,9 +142,13 @@ endif
 
 ifeq ($(HAVE_ORE), 1)
 SOURCES_C += $(CDROM_DIR)/CDAccess_ORE.c
-# shortcut: the system libraries a Rust staticlib needs on Linux
-# (rustc --print native-static-libs); other platforms need theirs
+# shortcut: the system libraries a Rust staticlib needs on Windows and
+# Linux (rustc --print native-static-libs); other platforms need theirs
+ifeq ($(platform), win)
+LIBS += $(SMELT_LIB) -lbcrypt -ladvapi32 -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lsynchronization
+else
 LIBS += $(SMELT_LIB) -lpthread -ldl -lm -lrt -lutil
+endif
 endif
 
 SOURCES_C += $(MEDNAFEN_DIR)/state.c
